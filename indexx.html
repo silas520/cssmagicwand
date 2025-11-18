@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The CSS Magic Wand</title>
+    <style>
+        body {
+            background-color: #f3f4f6;
+            font-family: Arial, sans-serif;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        #app {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+        header {
+            text-align: center;
+            padding: 16px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+        header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            color: #4f46e5;
+            margin-bottom: 8px;
+        }
+        header p {
+            font-size: 18px;
+            color: #6b7280;
+        }
+        #score-display {
+            margin-top: 12px;
+            font-size: 24px;
+            font-weight: 600;
+            color: #f97316;
+        }
+        .game-card {
+            background-color: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid #4f46e5;
+        }
+        .objective-container {
+            margin-bottom: 24px;
+            padding: 16px;
+            background-color: #eef2ff;
+            border-left: 4px solid #4f46e5;
+            border-radius: 8px;
+        }
+        .objective-container p:first-child {
+            font-size: 20px;
+            font-weight: 500;
+            color: #4b5563;
+        }
+        #objective-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-top: 4px;
+        }
+        .target-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background-color: #f3f4f6;
+            border-radius: 8px;
+            margin-bottom: 32px;
+        }
+        .target-display p {
+            margin-bottom: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+        .target-box {
+            width: 150px;
+            height: 150px;
+            border: 3px solid #6b7280;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 700;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 0 auto;
+            color: #1f2937;
+            background-color: #ffffff;
+            text-transform: uppercase;
+        }
+        #controls-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .button-choice {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            background-color: #e0e7ff;
+            color: #3730a3;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.15s ease;
+            text-transform: capitalize;
+            cursor: pointer;
+            border: none;
+        }
+        .button-choice:hover {
+            opacity: 0.9;
+            background-color: #c7d2fe;
+            transform: scale(1.01);
+        }
+        #message-box {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            height: 32px;
+        }
+        .text-success {
+            color: #10b981;
+        }
+        .text-danger {
+            color: #ef4444;
+        }
+        #restart-container {
+            text-align: center;
+            display: none;
+        }
+        #restart-container button {
+            background-color: #10b981;
+            color: #ffffff;
+            padding: 12px 32px;
+            border-radius: 9999px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.15s ease;
+        }
+        #restart-container button:hover {
+            background-color: #059669;
+        }
+        #modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(17, 24, 39, 0.75);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #modal > div {
+            background-color: #ffffff;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            max-width: 448px;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        #modal-title {
+            font-size: 30px;
+            font-weight: 700;
+            color: #4f46e5;
+        }
+        #modal-message {
+            font-size: 18px;
+            color: #4b5563;
+        }
+        #modal button {
+            margin-top: 16px;
+            background-color: #4f46e5;
+            color: #ffffff;
+            padding: 8px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.15s ease;
+        }
+        #modal button:hover {
+            background-color: #3730a3;
+        }
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen flex items-start justify-center">
+
+    <div id="app">
+        <header>
+            <h1>The CSS Magic Wand ✨</h1>
+            <p>Choose the right magic word (CSS value) to fix the element!</p>
+            <div id="score-display">Score: 0 / 5</div>
+        </header>
+
+        <div class="game-card">
+            
+            <div class="objective-container">
+                <p>🎯 Magic Task:</p>
+                <p id="objective-text">Challenge loading...</p>
+            </div>
+
+            <div class="target-display">
+                <p>The Element to Enchant:</p>
+                <div id="target-element" class="target-box">
+                    🙁
+                </div>
+            </div>
+
+            <div id="controls-container">
+            </div>
+
+            <div id="message-box"></div>
+        </div>
+
+        <div id="restart-container">
+            <button onclick="startGame()">
+                Play Again!
+            </button>
+        </div>
+
+        <div id="modal" class="hidden">
+            <div>
+                <h3 id="modal-title"></h3>
+                <p id="modal-message"></p>
+                <button onclick="hideModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MAX_ROUNDS = 5;
+        
+        const gameState = {
+            currentRound: 0,
+            score: 0,
+            currentChallenges: []
+        };
+
+        const challenges = [
+            { objective: "The square is grumpy! Turn it into a smooth <strong>circle</strong>.", cssProp: 'borderRadius', correctValue: "50%", wrongValues: ["10px", "0%", "25%"], elementContent: "😠" },
+            { objective: "Give the text a bright, joyful <strong>'lime'</strong> color.", cssProp: 'color', correctValue: "lime", wrongValues: ["black", "gray", "red"], elementContent: "HELLO" },
+            { objective: "Make the background a deep <strong>'midnightblue'</strong> for a night sky look.", cssProp: 'backgroundColor', correctValue: "midnightblue", wrongValues: ["skyblue", "green", "white"], elementContent: "✨" },
+            { objective: "Fix the sharp edges by giving it soft <strong>rounded corners (15px)</strong>.", cssProp: 'borderRadius', correctValue: "15px", wrongValues: ["50%", "0px", "5px"], elementContent: "😊" },
+            { objective: "Make the element glow by setting the background to <strong>'yellow'</strong>.", cssProp: 'backgroundColor', correctValue: "yellow", wrongValues: ["blue", "purple", "orange"], elementContent: "💡" },
+            { objective: "Set the text color to <strong>'darkred'</strong> to show urgency.", cssProp: 'color', correctValue: "darkred", wrongValues: ["white", "teal", "black"], elementContent: "ALERT" },
+            { objective: "Apply the <strong>'50%'</strong> value to `border-radius` to make it a pill shape.", cssProp: 'borderRadius', correctValue: "50%", wrongValues: ["5px", "20px", "0px"], elementContent: "PILL" },
+        ];
+
+        const targetElement = document.getElementById('target-element');
+        const objectiveText = document.getElementById('objective-text');
+        const scoreDisplay = document.getElementById('score-display');
+        const controlsContainer = document.getElementById('controls-container');
+        const messageBox = document.getElementById('message-box');
+        const restartContainer = document.getElementById('restart-container');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+
+        const showModal = (title, message) => {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            modal.classList.remove('hidden');
+        };
+
+        const hideModal = () => {
+            modal.classList.add('hidden');
+        };
+
+        const shuffle = (array) => {
+            for (let i = array.length - 1; i > 0; i--) { 
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        };
+
+        const loadQuestion = () => {
+            if (gameState.currentRound >= MAX_ROUNDS) {
+                endGame();
+                return;
+            }
+
+            const challenge = gameState.currentChallenges[gameState.currentRound];
+            
+            objectiveText.innerHTML = challenge.objective;
+            messageBox.textContent = '';
+            restartContainer.classList.add('hidden');
+            
+            targetElement.textContent = challenge.elementContent;
+            targetElement.style.backgroundColor = '#ffffff';
+            targetElement.style.color = '#1f2937';
+            targetElement.style.border = '3px solid #6b7280';
+            targetElement.style.borderRadius = '8px';
+
+            const allChoices = [challenge.correctValue, ...challenge.wrongValues];
+            shuffle(allChoices);
+
+            controlsContainer.innerHTML = '';
+            
+            allChoices.forEach(choice => {
+                const button = document.createElement('button');
+                
+                button.textContent = challenge.cssProp + ": " + choice; 
+                button.classList.add('button-choice');
+                
+                button.onclick = () => checkAnswer(choice, challenge);
+                controlsContainer.appendChild(button);
+            });
+        };
+
+        const checkAnswer = (selectedValue, challenge) => {
+            const isCorrect = selectedValue === challenge.correctValue;
+
+            if (isCorrect) {
+                targetElement.style[challenge.cssProp] = selectedValue;
+                
+                gameState.score++;
+                messageBox.textContent = '✨ Magic Success! That CSS worked perfectly.';
+                messageBox.classList.remove('text-danger');
+                messageBox.classList.add('text-success');
+                
+                updateScoreDisplay();
+                
+                setTimeout(() => {
+                    gameState.currentRound++;
+                    loadQuestion();
+                }, 1500);
+
+            } else {
+                messageBox.textContent = `❌ Incorrect! Try a different magic word.`;
+                messageBox.classList.remove('text-success');
+                messageBox.classList.add('text-danger');
+
+                targetElement.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    targetElement.style.transform = 'scale(1.0)';
+                }, 200);
+            }
+        };
+
+        const updateScoreDisplay = () => {
+            scoreDisplay.textContent = `Score: ${gameState.score} / ${MAX_ROUNDS}`;
+        };
+
+        const endGame = () => {
+            const finalMessage = gameState.score === MAX_ROUNDS ? 
+                "You are a CSS Sorcerer! You fixed every element." :
+                `You used the Magic Wand ${gameState.score} out of ${MAX_ROUNDS} times. Come to our workshop to learn more powerful enchantments!`;
+
+            showModal("Challenge Complete!", finalMessage);
+            restartContainer.classList.remove('hidden');
+        };
+
+        const startGame = () => {
+            gameState.score = 0;
+            gameState.currentRound = 0;
+            
+            const allChallengesCopy = [...challenges];
+            shuffle(allChallengesCopy); 
+            
+            gameState.currentChallenges = allChallengesCopy.slice(0, MAX_ROUNDS);
+            
+            updateScoreDisplay();
+            loadQuestion();
+        };
+
+        window.onload = startGame;
+    </script>
+
+</body>
+</html>
